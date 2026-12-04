@@ -45,7 +45,7 @@ Item {
     }
 
     function detach(mode: string): void {
-        // Close existing Nexus window if open
+        // Close existing Nexus window if open so we have no duplicates
         if (WindowFactory.openWindow)
             WindowFactory.openWindow.destroy();
 
