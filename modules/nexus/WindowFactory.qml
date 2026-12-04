@@ -11,6 +11,7 @@ import qs.modules.nexus
 Singleton {
     id: root
 
+    // Track open Nexus window to prevent duplicates
     property var openWindow: null
 
     function create(parent: Item, props: var): void {
