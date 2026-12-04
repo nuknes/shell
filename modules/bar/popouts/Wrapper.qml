@@ -45,6 +45,10 @@ Item {
     }
 
     function detach(mode: string): void {
+        // Close existing Nexus window if open
+        if (WindowFactory.openWindow)
+            WindowFactory.openWindow.destroy();
+
         setAnims(true);
         if (mode === "winfo") {
             detachedMode = mode;
