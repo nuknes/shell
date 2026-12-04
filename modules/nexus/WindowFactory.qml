@@ -11,13 +11,17 @@ import qs.modules.nexus
 Singleton {
     id: root
 
-    // Track open Nexus window to prevent duplicates
+    // Tracks the open Nexus window; null when none
     property var openWindow: null
 
     function create(parent: Item, props: var): void {
-        if (root.openWindow)
+        // Window already open: navigate to requested page and raise
+        if (root.openWindow) {
+            if (props && props.initialPageIdx !== undefined)
+                root.openWindow.contentItem.nState.currentPageIdx = props.initialPageIdx;
+            root.openWindow.raise();
             return;
-
+        }
         const win = nexusComp.createObject(parent ?? dummy, props);
         if (win)
             root.openWindow = win;
@@ -33,6 +37,7 @@ Singleton {
         FloatingWindow {
             id: win
 
+            // Reset guard only if this window is the tracked one
             function clearIfCurrent(): void {
                 if (root.openWindow === win)
                     root.openWindow = null;
@@ -41,13 +46,7 @@ Singleton {
             color: Colours.tPalette.m3surface
             surfaceFormat.opaque: false
 
-            onVisibleChanged: {
-                if (!visible) {
-                    clearIfCurrent();
-                    destroy();
-                }
-            }
-
+            // Clear guard on destroy (covers onClose → destroy path)
             Component.onDestruction: clearIfCurrent()
 
             implicitWidth: nexus.implicitWidth
